@@ -1,8 +1,7 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
-import { editarNotaAction } from "@/app/notas/actions";
+import { FormularioEditarNota } from "@/components/FormularioEditarNota";
 
 async function FormularioEditar({
   params,
@@ -14,36 +13,12 @@ async function FormularioEditar({
   if (!nota) {
     notFound();
   }
-  const accion = editarNotaAction.bind(null, nota.id);
 
   return (
-    <form action={accion} className="mt-4 flex max-w-xl flex-col gap-4">
-      <input
-        name="titulo"
-        required
-        maxLength={255}
-        defaultValue={nota.titulo}
-        className="rounded border p-2"
-      />
-      <textarea
-        name="contenido"
-        required
-        rows={5}
-        defaultValue={nota.contenido}
-        className="rounded border p-2"
-      />
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-        >
-          Guardar cambios
-        </button>
-        <Link href={`/notas/${nota.id}`} className="rounded border px-4 py-2">
-          Cancelar
-        </Link>
-      </div>
-    </form>
+    <FormularioEditarNota
+      key={nota.id}
+      nota={{ id: nota.id, titulo: nota.titulo, contenido: nota.contenido }}
+    />
   );
 }
 
