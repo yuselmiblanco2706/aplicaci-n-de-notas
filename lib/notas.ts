@@ -1,11 +1,22 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ilike, or } from "drizzle-orm";
 import { db } from "@/db";
 import { notas } from "@/db/schema";
 
 export type Nota = typeof notas.$inferSelect;
 
-export async function obtenerNotas(): Promise<Nota[]> {
-  return db.select().from(notas).where(eq(notas.archivada, false)).orderBy(notas.id);
+// % y _ son comodines de LIKE: se escapan para buscarlos literalmente
+function escaparLike(texto: string) {
+  return texto.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+export async function obtenerNotas(busqueda = ""): Promise<Nota[]> {
+  const q = busqueda.trim();
+  const base = eq(notas.archivada, false);
+  const patron = `%${escaparLike(q)}%`;
+  const filtro = q
+    ? and(base, or(ilike(notas.titulo, patron), ilike(notas.contenido, patron)))
+    : base;
+  return db.select().from(notas).where(filtro).orderBy(notas.id);
 }
 
 export async function obtenerNota(id: number): Promise<Nota | undefined> {
