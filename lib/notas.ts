@@ -17,3 +17,12 @@ export async function obtenerNota(id: number): Promise<Nota | undefined> {
 export async function crearNota(datos: { titulo: string; contenido: string }) {
   await db.insert(notas).values(datos);
 }
+
+export async function actualizarNota(id: number, datos: { titulo: string; contenido: string }) {
+  // sin el where se actualizarían TODAS las notas
+  await db.update(notas).set(datos).where(eq(notas.id, id));
+}
+
+export async function borrarNota(id: number) {
+  await db.delete(notas).where(eq(notas.id, id));
+}

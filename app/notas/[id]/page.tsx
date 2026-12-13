@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { obtenerNota } from "@/lib/notas";
 
@@ -24,6 +25,17 @@ async function Detalle({
           timeZone: "America/Mexico_City",
         })}
       </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href={`/notas/${nota.id}/editar`} className="rounded border px-4 py-2">
+          Editar
+        </Link>
+        <Link
+          href={`/notas/${nota.id}/borrar`}
+          className="rounded border border-red-500 px-4 py-2 text-red-500"
+        >
+          Borrar
+        </Link>
+      </div>
     </>
   );
 }
