@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { crearNota, actualizarNota, borrarNota, obtenerNota } from "@/lib/notas";
+import { requerirUsuario } from "@/lib/auth";
 
 const esquemaNota = z.object({
   titulo: z.string().trim().min(1, "El título es obligatorio").max(255),
@@ -32,6 +33,7 @@ export async function crearNotaAction(
   _estado: EstadoFormulario,
   formData: FormData,
 ): Promise<EstadoFormulario> {
+  const usuario = await requerirUsuario();
   const valores = {
     titulo: String(formData.get("titulo") ?? ""),
     contenido: String(formData.get("contenido") ?? ""),
@@ -47,7 +49,7 @@ export async function crearNotaAction(
   if (!ubicacion.success) {
     return { error: "La ubicación no es válida", valores };
   }
-  await crearNota({ ...resultado.data, ...ubicacion.data });
+  await crearNota({ usuarioId: usuario.id, ...resultado.data, ...ubicacion.data });
   revalidatePath("/notas");
   redirect("/notas");
 }
@@ -57,8 +59,9 @@ export async function editarNotaAction(
   _estado: EstadoFormulario,
   formData: FormData,
 ): Promise<EstadoFormulario> {
+  const usuario = await requerirUsuario();
   const idValido = esquemaId.parse(id);
-  if (!(await obtenerNota(idValido))) {
+  if (!(await obtenerNota(usuario.id, idValido))) {
     throw new Error("Nota no encontrada");
   }
   const valores = {
@@ -76,7 +79,7 @@ export async function editarNotaAction(
   if (!ubicacion.success) {
     return { error: "La ubicación no es válida", valores };
   }
-  await actualizarNota(idValido, {
+  await actualizarNota(usuario.id, idValido, {
     ...resultado.data,
     latitud: ubicacion.data.latitud ?? null,
     longitud: ubicacion.data.longitud ?? null,
@@ -87,8 +90,9 @@ export async function editarNotaAction(
 }
 
 export async function borrarNotaAction(id: number) {
+  const usuario = await requerirUsuario();
   const idValido = esquemaId.parse(id);
-  await borrarNota(idValido);
+  await borrarNota(usuario.id, idValido);
   revalidatePath("/notas");
   redirect("/notas");
 }

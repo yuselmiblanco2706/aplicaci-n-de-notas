@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Link from "next/link";
 import { RegistrarServiceWorker } from "@/components/RegistrarServiceWorker";
+import { MenuUsuario } from "@/components/MenuUsuario";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,6 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/">Inicio</Link>
             <Link href="/about">Acerca de</Link>
             <Link href="/notas">Notas</Link>
+            <Suspense fallback={null}>
+              <MenuUsuario />
+            </Suspense>
           </nav>
           {children}
         </div>
