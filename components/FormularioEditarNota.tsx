@@ -3,12 +3,15 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { editarNotaAction } from "@/app/notas/actions";
+import { BotonUbicacion } from "@/components/BotonUbicacion";
 
 type Props = {
   nota: {
     id: number;
     titulo: string;
     contenido: string;
+    latitud: number | null;
+    longitud: number | null;
   };
 };
 
@@ -38,6 +41,13 @@ export function FormularioEditarNota({ nota }: Props) {
         rows={5}
         defaultValue={estado.valores?.contenido ?? nota.contenido}
         className="rounded border p-2"
+      />
+      <BotonUbicacion
+        inicial={
+          nota.latitud != null && nota.longitud != null
+            ? { lat: nota.latitud, lng: nota.longitud }
+            : null
+        }
       />
       <div className="flex flex-wrap gap-3">
         <button

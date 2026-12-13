@@ -25,11 +25,24 @@ export async function obtenerNota(id: number): Promise<Nota | undefined> {
   return nota;
 }
 
-export async function crearNota(datos: { titulo: string; contenido: string }) {
+export async function crearNota(datos: {
+  titulo: string;
+  contenido: string;
+  latitud?: number;
+  longitud?: number;
+}) {
   await db.insert(notas).values(datos);
 }
 
-export async function actualizarNota(id: number, datos: { titulo: string; contenido: string }) {
+export async function actualizarNota(
+  id: number,
+  datos: {
+    titulo: string;
+    contenido: string;
+    latitud: number | null;
+    longitud: number | null;
+  },
+) {
   // sin el where se actualizarían TODAS las notas
   await db.update(notas).set(datos).where(eq(notas.id, id));
 }

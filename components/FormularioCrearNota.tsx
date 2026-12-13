@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { crearNotaAction } from "@/app/notas/actions";
+import { BotonUbicacion } from "@/components/BotonUbicacion";
 
 export function FormularioCrearNota() {
   const [estado, accion, pendiente] = useActionState(crearNotaAction, {
@@ -32,6 +33,7 @@ export function FormularioCrearNota() {
         defaultValue={estado.valores?.contenido}
         className="rounded border p-2"
       />
+      <BotonUbicacion />
       <div className="flex flex-wrap gap-3">
         <button
           type="submit"
